@@ -1,0 +1,28 @@
+===========================
+      SAMPLE INPUT
+===========================
+
+Enter number of vertices: 6
+Enter number of edges: 10
+
+Enter each edge (from to capacity):
+0 1 16
+0 2 13
+1 2 10
+2 1 4
+1 3 12
+2 4 14
+3 2 9
+4 3 7
+3 5 20
+4 5 4
+
+Enter source vertex: 0
+Enter sink vertex: 5
+
+
+===========================
+      SAMPLE OUTPUT
+===========================
+
+Maximum Flow from Source (0) to Sink (5) = 23

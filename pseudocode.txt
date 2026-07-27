@@ -1,0 +1,171 @@
+ Algorithm: Dinic's Algorithm
+
+STRUCT Edge
+    int to
+    int rev
+    int cap
+END STRUCT
+
+
+CLASS Dinic
+
+    int V
+    vector<vector<Edge>> graph
+    vector<int> level
+    vector<int> ptr
+
+
+    Constructor Dinic(n)
+
+        V ← n
+
+        graph.resize(V)
+        level.resize(V)
+        ptr.resize(V)
+
+    END Constructor
+
+
+    Procedure addEdge(u, v, cap)
+
+        Edge a ← {v, graph[v].size(), cap}
+        Edge b ← {u, graph[u].size(), 0}
+
+        graph[u].push_back(a)
+        graph[v].push_back(b)
+
+    END Procedure
+
+
+    Function bfs(s, t)
+
+        Fill(level.begin(), level.end(), -1)
+
+        Create queue q
+
+        q.push(s)
+        level[s] ← 0
+
+        WHILE q is not empty
+
+            v ← q.front()
+            q.pop()
+
+            FOR each Edge e in graph[v]
+
+                IF e.cap > 0 AND level[e.to] = -1 THEN
+
+                    level[e.to] ← level[v] + 1
+                    q.push(e.to)
+
+                END IF
+
+            END FOR
+
+        END WHILE
+
+        RETURN (level[t] ≠ -1)
+
+    END Function
+
+
+    Function dfs(v, t, pushed)
+
+        IF pushed = 0 THEN
+            RETURN 0
+        END IF
+
+        IF v = t THEN
+            RETURN pushed
+        END IF
+
+
+        // cid is a reference to ptr[v]
+        cid ↔ ptr[v]
+
+        WHILE cid < graph[v].size()
+
+            e ← graph[v][cid]
+
+            IF level[e.to] ≠ level[v] + 1 OR e.cap = 0 THEN
+
+                cid ← cid + 1
+                CONTINUE
+
+            END IF
+
+
+            tr ← dfs(e.to, t, minimum(pushed, e.cap))
+
+            IF tr = 0 THEN
+
+                cid ← cid + 1
+                CONTINUE
+
+            END IF
+
+
+            e.cap ← e.cap - tr
+
+            graph[e.to][e.rev].cap ←
+                graph[e.to][e.rev].cap + tr
+
+            RETURN tr
+
+        END WHILE
+
+        RETURN 0
+
+    END Function
+
+
+    Function maxFlow(s, t)
+
+        flow ← 0
+
+        WHILE bfs(s, t)
+
+            Fill(ptr.begin(), ptr.end(), 0)
+
+            WHILE TRUE
+
+                pushed ← dfs(s, t, INT_MAX)
+
+                IF pushed = 0 THEN
+                    BREAK
+                END IF
+
+                flow ← flow + pushed
+
+            END WHILE
+
+        END WHILE
+
+        RETURN flow
+
+    END Function
+
+END CLASS
+
+
+MAIN
+
+    Input V
+    Input E
+
+    Create Dinic g(V)
+
+    FOR i ← 0 TO E − 1
+
+        Input u, v, cap
+
+        g.addEdge(u, v, cap)
+
+    END FOR
+
+    Input source
+    Input sink
+
+    Print "Maximum Flow = ", g.maxFlow(source, sink)
+
+END
